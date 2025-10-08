@@ -1,0 +1,163 @@
+graph TB
+    subgraph "External Layer"
+        CLIENT[Client/Browser]
+        API_DOCS[Swagger/OpenAPI Docs]
+    end
+
+    subgraph "Presentation Layer - API Interface"
+        FASTAPI[FastAPI Application]
+        USER_CTRL[UserController]
+        ORDER_CTRL[OrderController]
+        PROFILE_CTRL[CustomerProfileController]
+        SCHEMAS[Pydantic Schemas/DTOs]
+    end
+
+    subgraph "Application Layer - Business Logic"
+        USER_SVC[UserService]
+        ORDER_SVC[OrderService]
+        PROFILE_SVC[CustomerProfileService]
+    end
+
+    subgraph "Domain Layer - Core Business"
+        ENTITIES[Domain Entities]
+        USER_ENT[User Entity]
+        ORDER_ENT[Order Entity]
+        ITEM_ENT[OrderItem Entity]
+        PROFILE_ENT[CustomerProfile Entity]
+        ADDRESS_VO[Address Value Object]
+        REPO_INTERFACES[Repository Interfaces]
+        USER_REPO_INT[IUserRepository]
+        ORDER_REPO_INT[IOrderRepository]
+        PROFILE_REPO_INT[ICustomerProfileRepository]
+    end
+
+    subgraph "Infrastructure Layer - Technical Details"
+        MAPPERS[Mappers - ORM ↔ Domain]
+        USER_MAPPER[UserMapper]
+        ORDER_MAPPER[OrderMapper]
+        PROFILE_MAPPER[CustomerProfileMapper]
+        
+        REPOS[Repository Implementations]
+        USER_REPO[SQLAlchemyUserRepository]
+        ORDER_REPO[SQLAlchemyOrderRepository]
+        PROFILE_REPO[SQLAlchemyCustomerProfileRepository]
+        
+        ORM[SQLAlchemy ORM Models]
+        USER_MODEL[UserModel]
+        ORDER_MODEL[OrderModel]
+        ITEM_MODEL[OrderItemModel]
+        PROFILE_MODEL[CustomerProfileModel]
+        
+        DB_CONFIG[Database Configuration]
+        SESSION[Session Management]
+    end
+
+    subgraph "Database Layer"
+        DATABASE[(SQLite/PostgreSQL<br/>Database)]
+    end
+
+    %% External to Presentation
+    CLIENT -->|HTTP Requests| FASTAPI
+    FASTAPI -->|Routes| USER_CTRL
+    FASTAPI -->|Routes| ORDER_CTRL
+    FASTAPI -->|Routes| PROFILE_CTRL
+    FASTAPI -.->|Documentation| API_DOCS
+
+    %% Presentation to Application
+    USER_CTRL -->|Uses| USER_SVC
+    ORDER_CTRL -->|Uses| ORDER_SVC
+    PROFILE_CTRL -->|Uses| PROFILE_SVC
+    
+    USER_CTRL -->|Converts to/from| SCHEMAS
+    ORDER_CTRL -->|Converts to/from| SCHEMAS
+    PROFILE_CTRL -->|Converts to/from| SCHEMAS
+
+    %% Application to Domain
+    USER_SVC -->|Depends on| USER_REPO_INT
+    ORDER_SVC -->|Depends on| ORDER_REPO_INT
+    ORDER_SVC -->|Depends on| USER_REPO_INT
+    PROFILE_SVC -->|Depends on| PROFILE_REPO_INT
+    PROFILE_SVC -->|Depends on| USER_REPO_INT
+
+    USER_SVC -->|Manipulates| USER_ENT
+    ORDER_SVC -->|Manipulates| ORDER_ENT
+    ORDER_SVC -->|Manipulates| ITEM_ENT
+    PROFILE_SVC -->|Manipulates| PROFILE_ENT
+
+    %% Domain entities
+    USER_ENT -->|Composes| ADDRESS_VO
+    ORDER_ENT -->|Composes| ITEM_ENT
+    ORDER_ENT -.->|Aggregates| USER_ENT
+    PROFILE_ENT -.->|Aggregates| USER_ENT
+
+    ENTITIES -->|Contains| USER_ENT
+    ENTITIES -->|Contains| ORDER_ENT
+    ENTITIES -->|Contains| ITEM_ENT
+    ENTITIES -->|Contains| PROFILE_ENT
+    ENTITIES -->|Contains| ADDRESS_VO
+
+    REPO_INTERFACES -->|Defines| USER_REPO_INT
+    REPO_INTERFACES -->|Defines| ORDER_REPO_INT
+    REPO_INTERFACES -->|Defines| PROFILE_REPO_INT
+
+    %% Infrastructure implements Domain
+    USER_REPO -->|Implements| USER_REPO_INT
+    ORDER_REPO -->|Implements| ORDER_REPO_INT
+    PROFILE_REPO -->|Implements| PROFILE_REPO_INT
+
+    %% Infrastructure internals
+    USER_REPO -->|Uses| USER_MAPPER
+    ORDER_REPO -->|Uses| ORDER_MAPPER
+    PROFILE_REPO -->|Uses| PROFILE_MAPPER
+
+    USER_MAPPER -->|Converts| USER_ENT
+    USER_MAPPER -->|Converts| USER_MODEL
+    ORDER_MAPPER -->|Converts| ORDER_ENT
+    ORDER_MAPPER -->|Converts| ORDER_MODEL
+    PROFILE_MAPPER -->|Converts| PROFILE_ENT
+    PROFILE_MAPPER -->|Converts| PROFILE_MODEL
+
+    REPOS -->|Contains| USER_REPO
+    REPOS -->|Contains| ORDER_REPO
+    REPOS -->|Contains| PROFILE_REPO
+
+    MAPPERS -->|Contains| USER_MAPPER
+    MAPPERS -->|Contains| ORDER_MAPPER
+    MAPPERS -->|Contains| PROFILE_MAPPER
+
+    ORM -->|Contains| USER_MODEL
+    ORM -->|Contains| ORDER_MODEL
+    ORM -->|Contains| ITEM_MODEL
+    ORM -->|Contains| PROFILE_MODEL
+
+    USER_REPO -->|Queries| USER_MODEL
+    ORDER_REPO -->|Queries| ORDER_MODEL
+    ORDER_REPO -->|Queries| ITEM_MODEL
+    PROFILE_REPO -->|Queries| PROFILE_MODEL
+
+    %% Database connections
+    USER_MODEL -->|Persisted in| DATABASE
+    ORDER_MODEL -->|Persisted in| DATABASE
+    ITEM_MODEL -->|Persisted in| DATABASE
+    PROFILE_MODEL -->|Persisted in| DATABASE
+
+    SESSION -->|Manages| DATABASE
+    DB_CONFIG -->|Configures| SESSION
+    USER_REPO -.->|Uses| SESSION
+    ORDER_REPO -.->|Uses| SESSION
+    PROFILE_REPO -.->|Uses| SESSION
+
+    %% Styling
+    classDef presentation fill:#e1f5ff,stroke:#01579b,stroke-width:2px
+    classDef application fill:#f3e5f5,stroke:#4a148c,stroke-width:2px
+    classDef domain fill:#fff9c4,stroke:#f57f17,stroke-width:2px
+    classDef infrastructure fill:#e8f5e9,stroke:#1b5e20,stroke-width:2px
+    classDef database fill:#ffebee,stroke:#b71c1c,stroke-width:2px
+    classDef external fill:#f5f5f5,stroke:#424242,stroke-width:2px
+
+    class CLIENT,API_DOCS external
+    class FASTAPI,USER_CTRL,ORDER_CTRL,PROFILE_CTRL,SCHEMAS presentation
+    class USER_SVC,ORDER_SVC,PROFILE_SVC application
+    class ENTITIES,USER_ENT,ORDER_ENT,ITEM_ENT,PROFILE_ENT,ADDRESS_VO,REPO_INTERFACES,USER_REPO_INT,ORDER_REPO_INT,PROFILE_REPO_INT domain
+    class MAPPERS,USER_MAPPER,ORDER_MAPPER,PROFILE_MAPPER,REPOS,USER_REPO,ORDER_REPO,PROFILE_REPO,ORM,USER_MODEL,ORDER_MODEL,ITEM_MODEL,PROFILE_MODEL,DB_CONFIG,SESSION infrastructure
+    class DATABASE database

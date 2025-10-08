@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastAPI Architecture Diagrams</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 40px;
+            font-size: 2.5em;
+        }
+        
+        .diagram-section {
+            margin-bottom: 60px;
+        }
+        
+        .diagram-title {
+            font-size: 1.8em;
+            color: #34495e;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        /* Layer Architecture */
+        .layer-diagram {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .layer {
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .layer:hover {
+            transform: translateX(10px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+        
+        .layer-header {
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .layer-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+        
+        .layer-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .component {
+            background: rgba(255,255,255,0.3);
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+        
+        .presentation { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+        .application { background: linear-gradient(135deg, #f093fb, #f5576c); color: white; }
+        .domain { background: linear-gradient(135deg, #ffecd2, #fcb69f); color: #333; }
+        .infrastructure { background: linear-gradient(135deg, #a8edea, #fed6e3); color: #333; }
+        .database { background: linear-gradient(135deg, #ff9a9e, #fecfef); color: white; }
+        
+        /* Request Flow */
+        .flow-diagram {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .flow-step {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .flow-number {
+            min-width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .flow-content {
+            flex: 1;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .flow-title {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+        
+        .flow-description {
+            color: #7f8c8d;
+            font-size: 0.95em;
+        }
+        
+        .flow-code {
+            background: #f1f3f5;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            margin-top: 10px;
+            overflow-x: auto;
+        }
+        
+        /* Dependencies */
+        .dependency-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .dependency-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .dependency-card h3 {
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+        
+        .dependency-card ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .dependency-card li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .dependency-card li:last-child {
+            border-bottom: none;
+        }
+        
+        /* SOLID Principles */
+        .solid-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .solid-card {
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .solid-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .solid-card h3 {
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+        
+        .solid-card p {
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+        
+        .solid-s { background: linear-gradient(135deg, #fa709a, #fee140); }
+        .solid-o { background: linear-gradient(135deg, #30cfd0, #330867); color: white; }
+        .solid-l { background: linear-gradient(135deg, #a8edea, #fed6e3); }
+        .solid-i { background: linear-gradient(135deg, #ffecd2, #fcb69f); }
+        .solid-d { background: linear-gradient(135deg, #ff9a9e, #fecfef); }
+        
+        .arrow {
+            text-align: center;
+            font-size: 2em;
+            color: #667eea;
+            margin: -10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏗️ FastAPI Clean Architecture</h1>
+        
+        <!-- Layer Architecture -->
+        <div class="diagram-section">
+            <div class="diagram-title">📚 Layered Architecture</div>
+            <div class="layer-diagram">
+                <div class="layer presentation">
+                    <div class="layer-header">
+                        <div class="layer-number">1</div>
+                        Presentation Layer (API Interface)
+                    </div>
+                    <div class="layer-content">
+                        <div class="component">FastAPI Application</div>
+                        <div class="component">UserController</div>
+                        <div class="component">OrderController</div>
+                        <div class="component">CustomerProfileController</div>
+                        <div class="component">Pydantic Schemas (DTOs)</div>
+                    </div>
+                </div>
+                
+                <div class="arrow">↓</div>
+                
+                <div class="layer application">
+                    <div class="layer-header">
+                        <div class="layer-number">2</div>
+                        Application Layer (Business Logic)
+                    </div>
+                    <div class="layer-content">
+                        <div class="component">UserService</div>
+                        <div class="component">OrderService</div>
+                        <div class="component">CustomerProfileService</div>
+                        <div class="component">Use Cases</div>
+                        <div class="component">Business Rules</div>
+                    </div>
+                </div>
+                
+                <div class="arrow">↓</div>
+                
+                <div class="layer domain">
+                    <div class="layer-header">
+                        <div class="layer-number">3</div>
+                        Domain Layer (Core Business)
+                    </div>
+                    <div class="layer-content">
+                        <div class="component">User Entity</div>
+                        <div class="component">Order Entity</div>
+                        <div class="component">OrderItem Entity</div>
+                        <div class="component">CustomerProfile Entity</div>
+                        <div class="component">Address (Value Object)</div>
+                        <div class="component">Repository Interfaces</div>
+                    </div>
+                </div>
+                
+                <div class="arrow">↓</div>
+                
+                <div class="layer infrastructure">
+                    <div class="layer-header">
+                        <div class="layer-number">4</div>
+                        Infrastructure Layer (Technical Details)
+                    </div>
+                    <div class="layer-content">
+                        <div class="component">SQLAlchemy Repositories</div>
+                        <div class="component">ORM Models</div>
+                        <div class="component">Mappers</div>
+                        <div class="component">Database Configuration</div>
+                        <div class="component">Session Management</div>
+                    </div>
+                </div>
+                
+                <div class="arrow">↓</div>
+                
+                <div class="layer database">
+                    <div class="layer-header">
+                        <div class="layer-number">5</div>
+                        Database Layer
+                    </div>
+                    <div class="layer-content">
+                        <div class="component">SQLite / PostgreSQL</div>
+                        <div class="component">Tables: users, orders, order_items, customer_profiles</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Request Flow -->
+        <div class="diagram-section">
+            <div class="diagram-title">🔄 Request Flow (Create Order Example)</div>
+            <div class="flow-diagram">
+                <div class="flow-step">
+                    <div class="flow-number">1</div>
+                    <div class="flow-content">
+                        <div class="flow-title">Client sends HTTP POST request</div>
+                        <div class="flow-description">Client sends order creation request with user_id and items</div>
+                        <div class="flow-code">POST /orders<br>{"user_id": 1, "items": [...]}</div>
+                    </div>
+                </div>
+                
+                <div class="flow-step">
+                    <div class="flow-number">2</div>
+                    <div class="flow-content">
+                        <div class="flow-title">FastAPI routes to OrderController</div>
+                        <div class="flow-description">Request is validated against OrderCreateRequest schema</div>
+                        <div class="flow-code">OrderController.create_order(request, service)</div>
+                    </div>
+                </div>
+                
+                <div class="flow-step">
+                    <div class="flow-number">3</div>
+                    <div class="flow-content">
+                        <div class="flow-title">Controller calls OrderService</div>
+                        <div class="flow-description">Business logic layer processes the order creation</div>
+                        <div class="flow-code">await service.create_order(user_id, items)</div>
+                    </div>
+                </div>
+                
+                <div class="flow-step">
+                    <div class="flow-number">4</div>
+                    <div class="flow-content">
+                        <div class="flow-title">Service verifies User exists</div>
+                        <div class="flow-description">Checks user through UserRepository (Aggregation)</div>
+                        <div class="flow-code">user = await user_repo.get_by_id(user_id)</div>
+                    </div>
+                </div>
+                
+                <div class="flow-step">
+                    <div class="flow-number">5</div>
+                    <div class="flow-content">
+                        <div class="flow-title">Service creates Order domain entity</div>
+                        <div class="flow-description">Creates Order with OrderItems (Composition)</div>
+                        <div class="flow-code">order = Order(id=None, user_id, items=[])<br>order.add_item(item1)</div>
+                    </div>
+                </div>
+                
+                <div class="flow-step">
+                    <div class="flow-number">6</div>
+                    <div class="flow-content">
+                        <div class="flow-title">Repository saves to database</div>
+                        <div class="flow-description">OrderMapper converts domain entity to ORM model</div>
+                        <div class="flow-code">db_order = OrderMapper.to_model(order)<br>db.add(db_order)</div>
+                    </div>
+                </div>
+                
+                <div class="flow-step">
+                    <div class="flow-number">7</div>
+                    <div class="flow-content">
+                        <div class="flow-title">SQLAlchemy persists to database</div>
+                        <div class="flow-description">Data written to orders and order_items tables</div>
+                        <div class="flow-code">db.commit()<br>db.refresh(db_order)</div>
+                    </div>
+                </div>
+                
+                <div class="flow-step">
+                    <div class="flow-number">8</div>
+                    <div class="flow-content">
+                        <div class="flow-title">Mapper converts back to domain entity</div>
+                        <div class="flow-description">ORM model converted back to domain entity</div>
+                        <div class="flow-code">order = OrderMapper.to_domain(db_order)</div>
+                    </div>
+                </div>
+                
+                <div class="flow-step">
+                    <div class="flow-number">9</div>
+                    <div class="flow-content">
+                        <div class="flow-title">Controller converts to DTO</div>
+                        <div class="flow-description">Domain entity converted to OrderResponse schema</div>
+                        <div class="flow-code">response = OrderResponse(...)</div>
+                    </div>
+                </div>
+                
+                <div class="flow-step">
+                    <div class="flow-number">10</div>
+                    <div class="flow-content">
+                        <div class="flow-title">FastAPI returns JSON response</div>
+                        <div class="flow-description">Pydantic serializes response to JSON</div>
+                        <div class="flow-code">HTTP 201 Created<br>{"id": 1, "user_id": 1, ...}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Dependencies -->
+        <div class="diagram-section">
+            <div class="diagram-title">🔗 Dependency Injection Flow</div>
+            <div class="dependency-grid">
+                <div class="dependency-card">
+                    <h3>Controllers Depend On</h3>
+                    <ul>
+                        <li>→ Services (via DI)</li>
+                        <li>→ Pydantic Schemas</li>
+                        <li>→ FastAPI framework</li>
+                    </ul>
+                </div>
+                
+                <div class="dependency-card">
+                    <h3>Services Depend On</h3>
+                    <ul>
+                        <li>→ Repository Interfaces</li>
+                        <li>→ Domain Entities</li>
+                        <li>→ Business Logic</li>
+                    </ul>
+                </div>
+                
+                <div class="dependency-card">
+                    <h3>Repositories Depend On</h3>
+                    <ul>
+                        <li>→ ORM Models</li>
+                        <li>→ Mappers</li>
+                        <li>→ Database Session</li>
+                    </ul>
+                </div>
+                
+                <div class="dependency-card">
+                    <h3>Domain Layer Depends On</h3>
+                    <ul>
+                        <li>→ NOTHING!</li>
+                        <li>✓ Pure business logic</li>
+                        <li>✓ No external dependencies</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SOLID Principles -->
+        <div class="diagram-section">
+            <div class="diagram-title">⚡ SOLID Principles Applied</div>
+            <div class="solid-grid">
+                <div class="solid-card solid-s">
+                    <h3>S - Single Responsibility</h3>
+                    <p><strong>Controllers:</strong> Handle HTTP requests only<br>
+                    <strong>Services:</strong> Business logic only<br>
+                    <strong>Repositories:</strong> Data access only</p>
+                </div>
+                
+                <div class="solid-card solid-o">
+                    <h3>O - Open/Closed</h3>
+                    <p>Add new repositories without modifying services. Extend functionality by creating new implementations of interfaces.</p>
+                </div>
+                
+                <div class="solid-card solid-l">
+                    <h3>L - Liskov Substitution</h3>
+                    <p>Any IUserRepository implementation (InMemory, SQLAlchemy, MongoDB) can replace another without breaking code.</p>
+                </div>
+                
+                <div class="solid-card solid-i">
+                    <h3>I - Interface Segregation</h3>
+                    <p>Small, focused interfaces (IUserRepository, IOrderRepository) instead of one large interface.</p>
+                </div>
+                
+                <div class="solid-card solid-d">
+                    <h3>D - Dependency Inversion</h3>
+                    <p>Services depend on repository interfaces (abstractions), not concrete implementations. Injected via FastAPI DI.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Composition & Aggregation -->
+        <div class="diagram-section">
+            <div class="diagram-title">🔗 Composition & Aggregation Relationships</div>
+            <div class="dependency-grid">
+                <div class="dependency-card" style="background: linear-gradient(135deg, #fa709a, #fee140);">
+                    <h3>Composition (Strong)</h3>
+                    <ul>
+                        <li>User → Address (embedded)</li>
+                        <li>Order → OrderItems (cascade delete)</li>
+                        <li>Child cannot exist without parent</li>
+                        <li>Same lifecycle</li>
+                    </ul>
+                </div>
+                
+                <div class="dependency-card" style="background: linear-gradient(135deg, #30cfd0, #330867);">
+                    <h3>Aggregation (Weak)</h3>
+                    <ul>
+                        <li>Order → User (references user_id)</li>
+                        <li>CustomerProfile → User</li>
+                        <li>Both can exist independently</li>
+                        <li>Different lifecycles</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
